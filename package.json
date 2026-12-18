@@ -14,15 +14,15 @@
 		"prettier": "prettier --write ."
 	},
 	"dependencies": {
-		"@discordjs/rest": "^2.6.3",
-		"chart.js": "^4.4.9",
-		"debug": "^4.4.0",
-		"discord.js": "^14.27.0",
-		"dotenv": "^16.4.7",
-		"fuse.js": "^7.0.0",
-		"moment": "^2.31.0",
-		"skia-canvas": "^3.0.8",
-		"typescript": "^5.7.2"
+		"@discordjs/rest": "^2",
+		"chart.js": "^4",
+		"debug": "^4",
+		"discord.js": "^14",
+		"dotenv": "^18",
+		"fuse.js": "^7",
+		"moment": "^2",
+		"skia-canvas": "^4",
+		"typescript": "^7"
 	},
 	"devDependencies": {
 		"@types/debug": "^4.1.12",

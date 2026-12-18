@@ -1,9 +1,9 @@
 import debug from "debug";
-import {ChatInputCommandInteraction, Message, SlashCommandBuilder, TextChannel} from "discord.js";
-import type {Command} from "./index";
+import { ChatInputCommandInteraction, Message, SlashCommandBuilder, TextChannel } from "discord.js";
+import type { Command } from "./index";
 import util from "../util.js";
-import {getMessages} from "../helpers/messages.js";
-import {Canvas} from "skia-canvas";
+import { getMessages } from "../helpers/messages.js";
+import { Canvas } from "skia-canvas";
 import moment from "moment";
 import {
 	Chart,
@@ -80,9 +80,9 @@ const command: Command = {
 			b
 				.setName("export_type")
 				.setChoices([
-					{name: ExportTypes.csv, value: ExportTypes.csv},
-					{name: ExportTypes.json, value: ExportTypes.json},
-					{name: ExportTypes.chart, value: ExportTypes.chart},
+					{ name: ExportTypes.csv, value: ExportTypes.csv },
+					{ name: ExportTypes.json, value: ExportTypes.json },
+					{ name: ExportTypes.chart, value: ExportTypes.chart },
 				])
 				.setRequired(true)
 				.setDescription("export type"),
@@ -91,8 +91,8 @@ const command: Command = {
 			b
 				.setName("data_type")
 				.setChoices([
-					{name: DataTypes.Quoted, value: DataTypes.Quoted},
-					{name: DataTypes.Quoter, value: DataTypes.Quoter},
+					{ name: DataTypes.Quoted, value: DataTypes.Quoted },
+					{ name: DataTypes.Quoter, value: DataTypes.Quoter },
 				])
 				.setRequired(false)
 				.setDescription("Group exported data by quoter, or by quoted"),
@@ -127,6 +127,11 @@ const command: Command = {
 		);
 
 		const messages = await getMessages(quoteChannel);
+
+		if (!messages) {
+			util.sendReply(interaction, "Unable to find any quotes/messages.");
+			return;
+		}
 
 		const startTime = moment().subtract(timeframe.clone());
 		moment.relativeTimeRounding(Math.floor);
@@ -187,7 +192,7 @@ function getQuote(message: Message) {
 		.replace(/<@!?(\d+)>/g, (match) => {
 			const id = match.replace(/<@!?/, "").replace(/>/, "");
 			const member = message.mentions.users.get(id);
-			return `**${member.username.trim()}**`;
+			return `**${member?.username.trim()}**`;
 		})
 		.replace(/"/g, "")
 		.trim();
@@ -203,7 +208,7 @@ function getQuoted(message: Message) {
 	return quoted.replace(/<@!?(\d+)>/g, (match) => {
 		const id = match.replace(/<@!?/, "").replace(/>/, "");
 		const member = message.mentions.users.get(id);
-		return `${member.username.trim()}`;
+		return `${member?.username.trim()}`;
 	});
 }
 
@@ -257,7 +262,7 @@ function createChartData(data: QuoteData[], dataType: string) {
 }
 
 function createChart(data: QuoteData[], startTime: moment.Moment, top: number, dataType: string) {
-	dv(`creating chart with config: ${toJson({data, startTime, top})}`);
+	dv(`creating chart with config: ${toJson({ data, startTime, top })}`);
 
 	const chartData: [string, [string, number][]][] = createChartData(data, dataType)
 		.map(
@@ -287,7 +292,7 @@ function createChart(data: QuoteData[], startTime: moment.Moment, top: number, d
 		// just something really small that won't show up in the data
 		moment("1000-01-01"),
 	);
-	dv(`times: ${toJson({minimum, maximum})}`);
+	dv(`times: ${toJson({ minimum, maximum })}`);
 
 	const labels = util.daysBetween(minimum, maximum).map((x) => x.format("yyyy-MM-DD"));
 
@@ -311,7 +316,7 @@ function createChart(data: QuoteData[], startTime: moment.Moment, top: number, d
 		},
 		options: {
 			scales: {
-				y: {type: "linear", axis: "y"},
+				y: { type: "linear", axis: "y" },
 				// x: {type: "linear", axis: "x"},
 			},
 			plugins: {
@@ -326,7 +331,7 @@ function createChart(data: QuoteData[], startTime: moment.Moment, top: number, d
 		},
 	});
 
-	return canvas.toBuffer("png", {matte: "white"});
+	return canvas.toBuffer("png", { matte: "white" });
 }
 
 export default command;
