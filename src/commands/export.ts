@@ -108,7 +108,7 @@ const command: Command = {
 		.setDescription("Export data from the quotes channel"),
 
 	async execute(interaction: ChatInputCommandInteraction): Promise<void> {
-		const quoteChannel = interaction.guild.channels.cache.find((c) => {
+		const quoteChannel = interaction.guild?.channels.cache.find((c) => {
 			if (!(c instanceof TextChannel)) return false;
 			return c.topic?.includes("#quotes");
 		});
