@@ -9,5 +9,8 @@
   "prettier.printWidth": 120,
   "prettier.useTabs": true,
   "prettier.trailingComma": "all",
-  "prettier.bracketSpacing": false
+  "prettier.bracketSpacing": false,
+  "[typescript]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features"
+  }
 }

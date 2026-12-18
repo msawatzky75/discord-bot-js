@@ -1,6 +1,6 @@
 import debug from "debug";
-import {Client, GatewayIntentBits, Partials, Routes} from "discord.js";
-import {REST} from "@discordjs/rest";
+import { Client, GatewayIntentBits, Partials, Routes } from "discord.js";
+import { REST } from "@discordjs/rest";
 import commands from "./commands/index.js";
 import services from "./services/index.js";
 import Config from "./config.js";
@@ -20,20 +20,20 @@ const client = new Client({
 });
 
 client.on("clientReady", () => {
-	d(`Logged in as ${client.user.tag}!`);
-	client.user.setActivity("v" + Config.Version);
-	client.user.setStatus("online");
+	d(`Logged in as ${client.user?.tag}!`);
+	client.user?.setActivity("v" + Config.Version);
+	client.user?.setStatus("online");
 
 	// get list of guilds and register the commands on them
-	const rest = new REST({version: "10"}).setToken(process.env.TOKEN);
+	const rest = new REST({ version: "10" }).setToken(process.env.TOKEN!);
 
 	if (process.env.AUTO_REGISTER) {
 		client.guilds.cache.map((guild) => {
-			rest
-				.put(Routes.applicationGuildCommands(process.env.CLIENT, guild.id), {
+			(rest
+				.put(Routes.applicationGuildCommands(process.env.CLIENT!, guild.id), {
 					body: commands.map((c) => c.data.toJSON()),
-				})
-				.then((data: {name: string}[]) => {
+				}) as Promise<{ name: string }[]>)
+				.then((data: { name: string }[]) => {
 					d(`Successfully registered '${data.map((d) => d.name).join(", ")}' to '${guild.name}' (${guild.id})`);
 				}, d);
 		});
@@ -46,7 +46,7 @@ client.on("interactionCreate", async (interaction) => {
 	const command = commands.get(interaction.commandName);
 	try {
 		await interaction.deferReply();
-		await command.execute(interaction);
+		await command?.execute(interaction);
 	} catch (err) {
 		d(err);
 		await util.sendReply(interaction, {
