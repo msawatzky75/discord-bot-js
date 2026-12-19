@@ -17,6 +17,10 @@ const d = debug("bot.commands.quote");
 
 const fuseOptions: IFuseOptions<Message<true>> = {
 	keys: [{ name: "content", weight: 1 }],
+	includeScore: true,
+	threshold: 0.5,
+	ignoreLocation: true,
+	findAllMatches: true,
 };
 
 const command: Command = {
@@ -71,13 +75,17 @@ const command: Command = {
 	},
 };
 
-function searchQuotes(search: string, messages: Collection<string, Message<true>>) {
+function searchQuotes(search: string, messages: Collection<string, Message<true>>): Message<true> | null {
 	const fuse = new Fuse(
 		messages.map((m) => m),
 		fuseOptions,
 	);
-	const results = fuse.search(search, { limit: 1 });
-	if (results.length) return getRandom(results).item;
+	const results = fuse.search(search, { limit: 15, });
+	if (results.length) {
+		d(`results of search for '${search}':`);
+		d(results.entries().map(x => `${x[1].score}: ${x[1].item.content}`).toArray().join("\n"));
+		return (new Collection(results.entries()).random()?.item) ?? null;
+	}
 
 	return null;
 }
@@ -88,20 +96,6 @@ function formatQuote(message: Message) {
 		const member = message.mentions.users.get(id);
 		return `**${member?.username.trim()}**`;
 	});
-}
-
-function getQuoted(message: Message): Snowflake {
-	const quotedStart = message.content.lastIndexOf(" - ");
-	const quoted = message.content.substring(quotedStart + 3);
-
-	return quoted.replace(/<@!?(\d+)>/g, (match) => {
-		const id = match.replace(/<@!?/, "").replace(/>/, "");
-		return id;
-	});
-}
-
-function getRandom<T>(items: T[]) {
-	return items[Math.floor(Math.random() * items.length)];
 }
 
 export default command;
